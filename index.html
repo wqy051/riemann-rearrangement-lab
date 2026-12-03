@@ -1,0 +1,1303 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="用逐页课件理解黎曼重排定理：绝对收敛任意重排仍收敛到原和，条件收敛可以改和甚至发散。">
+  <meta name="color-scheme" content="light">
+  <title>黎曼重排定理｜为什么绝对收敛保和，条件收敛不一定</title>
+  <script>
+    window.MathJax = { startup: { typeset: false }, options: { enableMenu: false } };
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+  <script defer src="https://cdn.plot.ly/plotly-3.0.1.min.js"></script>
+  <style>    :root {
+      --bg: #e8ecf3;
+      --surface: #e8ecf3;
+      --text: #334155;
+      --muted: #52627a;
+      --soft: #5f6f86;
+      --teal: #2f8f9d;
+      --teal-dark: #2f7d84;
+      --coral: #d96c8a;
+      --amber: #c99a2e;
+      --blue: #5b7cfa;
+      --shadow-dark: #c3cbd7;
+      --shadow-light: #ffffff;
+      --raised: 11px 11px 26px var(--shadow-dark), -11px -11px 26px var(--shadow-light);
+      --raised-sm: 7px 7px 16px var(--shadow-dark), -7px -7px 16px var(--shadow-light);
+      --inset: 7px 7px 14px var(--shadow-dark), -7px -7px 14px var(--shadow-light);
+      --inset-sm: 4px 4px 8px var(--shadow-dark), -4px -4px 8px var(--shadow-light);
+      --body: "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background-color: var(--bg);
+      font: 1.125rem/1.85 var(--body);
+      background-image: radial-gradient(rgba(255,255,255,.45) .7px, transparent .7px);
+      background-size: 22px 22px;
+      -webkit-font-smoothing: antialiased;
+    }
+    [hidden] { display: none !important; }
+    a { color: inherit; text-underline-offset: .23em; }
+    button, input, textarea { font: inherit; color: inherit; }
+    button, input[type=range] { cursor: pointer; }
+    :focus-visible { outline: 3px solid rgba(91,124,250,.55); outline-offset: 3px; }
+    h1, h2, h3, p, figure, blockquote { margin: 0; }
+    h1, h2, h3 { font-weight: 700; line-height: 1.3; letter-spacing: .01em; }
+    h2 { margin-top: .5rem; font-size: clamp(2rem, 3.4vw, 2.85rem); }
+    h3 { font-size: 1.15rem; }
+    .shell { width: min(1360px, calc(100% - 64px)); margin-inline: auto; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    .skip { position: absolute; top: -5rem; left: 1rem; z-index: 60; padding: .6rem .9rem; border-radius: 12px; background: var(--surface); box-shadow: var(--raised-sm); color: var(--blue); font-weight: 700; text-decoration: none; }
+    .skip:focus { top: 1rem; }
+
+    /* ---------- top bar ---------- */
+    .topbar { position: sticky; top: 12px; z-index: 30; padding: 0 12px; background: transparent; }
+    .topbar-inner { display: grid; grid-template-columns: auto minmax(0,1fr) auto; align-items: center; gap: 1.2rem; min-height: 4.4rem; padding: 0 1.6rem; border-radius: 26px; background: var(--surface); box-shadow: var(--raised); }
+    .brand { display: flex; align-items: center; gap: .85rem; min-width: 0; overflow: hidden; color: var(--text); text-decoration: none; }
+    .brand-mark { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 15px; background: var(--surface); box-shadow: var(--raised-sm); color: var(--teal); font-size: 1.35rem; font-weight: 700; line-height: 1; }
+    .brand-question { font-size: 1rem; line-height: 1.45; font-weight: 600; letter-spacing: .01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+    .brand-question-short { display: none; }
+    .dots { display: flex; align-items: center; justify-content: center; gap: .7rem; flex-wrap: wrap; }
+    .dot { width: .68rem; height: .68rem; padding: 0; border: 0; border-radius: 50%; background: var(--surface); box-shadow: inset 2px 2px 5px #b9c3d2, inset -2px -2px 5px #fff; transition: background .2s, box-shadow .2s; }
+    .dot[aria-current="page"] { background: var(--blue); box-shadow: 0 0 0 5px rgba(91,124,250,.12), 2px 2px 6px #b9c2d0, -2px -2px 6px #fff; }
+    .page-counter { justify-self: end; color: var(--soft); font-size: 1rem; font-variant-numeric: tabular-nums; letter-spacing: .12em; white-space: nowrap; }
+    .page-counter #page-now { color: var(--teal); font-weight: 700; }
+
+    /* ---------- deck ---------- */
+    main.shell { padding-block: 1.2rem 6.5rem; }
+    .page { display: flex; flex-direction: column; justify-content: center; min-height: calc(100vh - 4.4rem - 6.5rem - 2.4rem); padding-block: clamp(1rem, 3vw, 2.2rem); }
+    .page--cover { justify-content: center; }
+    .page.is-active { animation: pageIn .5s cubic-bezier(.2,.75,.25,1) both; }
+    @keyframes pageIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    .page-head { max-width: 62rem; margin-bottom: 1.6rem; }
+    .eyebrow { color: var(--soft); font-size: .875rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; }
+    .page-head > p { margin-top: .8rem; max-width: 56rem; color: var(--muted); font-size: 1.06rem; line-height: 1.9; }
+
+    /* ---------- cover ---------- */
+    .cover-grid { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.25fr); gap: clamp(2rem, 3.5vw, 3.5rem); align-items: center; }
+    .cover-grid > * { min-width: 0; }
+    .cover-copy h1 { margin: .8rem 0 1.6rem; font-size: clamp(2.6rem, 4.6vw, 4.4rem); line-height: 1.04; letter-spacing: .04em; white-space: nowrap; }
+    .cover-sub { max-width: 26em; color: var(--text); font-size: clamp(1.15rem, 1.9vw, 1.45rem); font-weight: 600; line-height: 1.85; }
+    .cover-note { margin-top: 1.4rem; max-width: 32em; color: var(--muted); font-size: 1.05rem; }
+    .cover-actions { display: flex; align-items: center; gap: 1.2rem; flex-wrap: wrap; margin-top: 2.2rem; }
+    .cover-hint { color: var(--soft); font-size: .92rem; letter-spacing: .06em; }
+    .cover-art { position: relative; width: 100%; min-width: 0; overflow: hidden; padding: 1.2rem 1.2rem .8rem; border-radius: 28px; background: var(--surface); box-shadow: var(--raised); }
+    .cover-art svg { display: block; width: 100%; height: auto; }
+    .fig-cap { display: flex; justify-content: space-between; gap: .5rem; padding-top: .6rem; color: var(--soft); font-size: .8rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+
+    /* ---------- controls ---------- */
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 3rem; padding: .7rem 1.4rem; border: 0; border-radius: 16px; background: var(--surface); box-shadow: var(--raised-sm); color: var(--text); font-weight: 600; font-size: 1rem; letter-spacing: .02em; transition: color .2s, background .2s, box-shadow .2s, transform .15s; }
+    .btn:hover { color: var(--blue); }
+    .btn:active { box-shadow: var(--inset-sm); transform: translateY(1px); }
+    .btn-primary { background: var(--blue); color: #fff; box-shadow: 6px 6px 16px rgba(91,124,250,.38), -6px -6px 16px #fff; }
+    .btn-primary:hover { background: #6d8bff; color: #fff; }
+    .card { padding: 1.2rem 1.3rem; border: 0; border-radius: 22px; background: var(--surface); box-shadow: var(--raised); }
+    .small { color: var(--muted); font-size: 1rem; }
+
+    /* ---------- page 2 ---------- */
+    .definition { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 1.1rem; align-items: start; margin-bottom: 1.2rem; padding: 1.1rem 1.3rem; border-radius: 22px; background: var(--surface); box-shadow: var(--raised); }
+    .definition-label { align-self: start; padding: .3rem .7rem; border-radius: 999px; background: var(--surface); box-shadow: var(--inset-sm); color: var(--teal); font-size: .85rem; font-weight: 700; letter-spacing: .12em; }
+    .definition p { color: var(--text); font-size: 1.03rem; line-height: 1.95; }
+    .examples { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 1.2rem; }
+    .example { display: flex; flex-direction: column; gap: 1rem; }
+    .example-head { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+    .tag { display: inline-flex; align-items: center; min-height: 1.7rem; padding: .2rem .7rem; border: 0; border-radius: 999px; background: var(--surface); box-shadow: var(--inset-sm); font-size: .8rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+    .tag-mint { color: var(--teal-dark); }
+    .tag-pink { color: var(--coral); }
+    .tag-quiet { color: var(--soft); }
+    .formula { color: var(--text); font-size: 1.02rem; }
+    .chart-panel { min-width: 0; padding: 1.1rem 1.1rem .9rem; border: 0; border-radius: 24px; background: var(--surface); box-shadow: var(--raised); }
+    .example .chart-panel { padding: 1rem 1rem .8rem; border-radius: 20px; box-shadow: var(--inset); }
+    .chart { width: 100%; height: clamp(340px, 34vw, 460px); }
+    .chart-panel > .chart { padding: 8px; border-radius: 20px; box-shadow: var(--inset); }
+    .example .chart-panel > .chart { padding: 0; border-radius: 0; box-shadow: none; }
+    .chart--small { height: clamp(220px, 20vw, 240px); }
+    .plot-key { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem 1.3rem; margin-bottom: .6rem; color: var(--muted); font-size: .95rem; }
+    .plot-tag { display: inline-flex; align-items: center; gap: .5rem; }
+    .plot-tag::before { content: ""; width: 1.6rem; border-top: 3px solid var(--teal); border-radius: 2px; }
+    .plot-tag.secondary::before { border-top: 3px dashed var(--coral); }
+    .plot-tag.limit::before { border-top: 2.2px dashed var(--amber); }
+    .plot-tag.limit.is-empty { color: #b34f6c; }
+    .plot-tag.limit.is-empty::before { border-top-color: #b34f6c; }
+    .chart-caption { margin-top: .8rem; color: var(--muted); font-size: 1.02rem; line-height: 1.8; }
+    .chart-caption strong { color: var(--text); }
+    .takeaway { margin-top: 1.2rem; padding: 1rem 1.2rem; border-radius: 18px; background: var(--surface); box-shadow: var(--inset); color: var(--text); font-size: 1.02rem; line-height: 1.9; }
+    .source-note { margin-top: 1rem; color: var(--soft); font-size: .9rem; }
+
+    /* ---------- page 3 ---------- */
+    .theorem-card { position: relative; margin-top: .6rem; padding: clamp(1.4rem, 3vw, 2.2rem); border: 0; border-radius: 28px; background: var(--surface); box-shadow: var(--raised); }
+    .theorem-label { display: inline-block; margin-bottom: 1.1rem; padding: .3rem .75rem; border-radius: 999px; background: var(--surface); box-shadow: var(--inset-sm); color: var(--teal); font-size: .82rem; font-weight: 700; letter-spacing: .16em; }
+    .theorem-list { display: grid; gap: 1.2rem; margin: 0; padding: 0; list-style: none; }
+    .theorem-list li { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 1rem; align-items: start; font-size: clamp(1.1rem, 1.8vw, 1.35rem); line-height: 1.75; }
+    .theorem-num { color: var(--teal); font: 700 1.1rem/1.5 var(--body); letter-spacing: .08em; }
+    .theorem-note { margin-top: 1.3rem; padding-top: 1.1rem; color: var(--muted); font-size: 1.02rem; line-height: 1.9; }
+    .bridge { display: grid; grid-template-columns: 1fr auto 1fr; gap: 1.2rem; align-items: center; margin-top: 1.2rem; }
+    .bridge-item { padding: 1rem 1.2rem; border-radius: 20px; background: var(--surface); box-shadow: var(--raised-sm); }
+    .bridge-kicker { color: var(--teal); font-size: .82rem; font-weight: 700; letter-spacing: .14em; }
+    .bridge-item p { margin-top: .45rem; color: var(--muted); font-size: .98rem; line-height: 1.8; }
+    .bridge-arrow { color: var(--teal); font-size: 1.6rem; }
+    .branch-preview { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; margin-top: 1.2rem; }
+    .branch { padding: 1rem 1.2rem; border-radius: 20px; background: var(--surface); box-shadow: var(--raised-sm); }
+    .branch p { margin-top: .5rem; color: var(--muted); font-size: .98rem; line-height: 1.8; }
+
+    /* ---------- pages 4-5 ---------- */
+    .split { display: grid; grid-template-columns: minmax(0,.9fr) minmax(0,1.1fr); gap: clamp(1.2rem, 2.8vw, 2rem); align-items: start; }
+    .split--wide-right { grid-template-columns: minmax(0,.85fr) minmax(0,1.15fr); }
+    .split-copy { display: flex; flex-direction: column; gap: 1.2rem; min-width: 0; }
+    .split-copy > p { color: var(--muted); font-size: 1.05rem; line-height: 1.95; }
+    .quote { padding: 1.4rem 1.6rem; border: 0; border-radius: 24px; background: var(--surface); box-shadow: var(--raised); font-size: clamp(1.2rem, 1.7vw, 1.45rem); font-weight: 600; line-height: 1.8; }
+    .quote mark { background: none; color: var(--teal-dark); border-bottom: 2px solid rgba(47,125,132,.28); padding-bottom: 2px; }
+    .control-card { padding: 1.1rem 1.3rem; border: 0; border-radius: 20px; background: var(--surface); box-shadow: var(--raised); }
+    .range-label { display: flex; align-items: baseline; justify-content: space-between; gap: .8rem; font-size: 1rem; font-weight: 600; }
+    .written-number { color: var(--teal); font: 700 2rem/1 var(--body); }
+    input[type=range] { --fill: 0%; -webkit-appearance: none; appearance: none; width: 100%; height: 2.5rem; margin: .2rem 0 0; background: transparent; }
+    input[type=range]::-webkit-slider-runnable-track { height: 14px; border-radius: 999px; background: linear-gradient(to right, #9fb6f9 0 var(--fill), var(--surface) var(--fill) 100%); box-shadow: var(--inset); }
+    input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 30px; height: 30px; margin-top: -8px; border: 0; border-radius: 50%; background: radial-gradient(circle at center, var(--blue) 0 7px, var(--surface) 7px); box-shadow: var(--raised-sm); }
+    input[type=range]::-moz-range-track { height: 14px; border-radius: 999px; background: linear-gradient(to right, #9fb6f9 0 var(--fill), var(--surface) var(--fill) 100%); box-shadow: var(--inset); }
+    input[type=range]::-moz-range-thumb { width: 30px; height: 30px; border: 0; border-radius: 50%; background: radial-gradient(circle at center, var(--blue) 0 7px, var(--surface) 7px); box-shadow: var(--raised-sm); }
+    .chart-panel--tall { align-self: start; }
+    .drag-hint { display: inline-flex; align-items: center; gap: .45rem; margin: .35rem 0 .1rem; padding: .25rem .7rem; border-radius: 999px; background: rgba(91,124,250,.1); color: var(--blue); font-size: .9rem; font-weight: 600; line-height: 1.5; }
+    .howto { margin-top: 0; padding: 1rem 1.1rem; border-radius: 18px; background: var(--surface); box-shadow: var(--inset); color: var(--muted); font-size: .98rem; line-height: 1.85; }
+    .howto-title { display: inline-flex; align-items: center; gap: .5rem; margin-bottom: .55rem; color: var(--blue); font-size: .82rem; font-weight: 700; letter-spacing: .1em; }
+    .howto-title::before { content: "?"; display: inline-grid; place-items: center; width: 1.25rem; height: 1.25rem; border-radius: 50%; background: rgba(91,124,250,.12); font-size: .78rem; letter-spacing: 0; }
+    .howto p { margin: 0; }
+    .howto p + p { margin-top: .55rem; }
+    .howto strong { color: var(--text); font-weight: 600; }
+
+    /* ---------- page 5 tree ---------- */
+    .tree-root { border-left: 0; }
+    .tree-root h3 { margin-top: .3rem; }
+    .tree { position: relative; display: grid; gap: .8rem; margin-top: .2rem; padding-left: 1.3rem; }
+    .tree::before { content: ""; position: absolute; left: .35rem; top: 1.5rem; bottom: 1.5rem; border-left: 2px solid #d3dae4; }
+    .tree-node { position: relative; display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: .8rem; padding: .9rem 1rem; border: 0; border-radius: 18px; background: var(--surface); box-shadow: var(--raised-sm); color: var(--text); text-align: left; transition: box-shadow .2s, background .2s, transform .15s; }
+    .tree-node::before { content: ""; position: absolute; left: -.95rem; top: 50%; width: .95rem; border-top: 2px solid #d3dae4; }
+    .tree-node:hover { color: var(--blue); }
+    .tree-node:active { transform: translateY(1px); }
+    .tree-node[aria-pressed=true] { background: #eef2f8; box-shadow: var(--inset); }
+    .tree-node[aria-pressed=true] .node-index { color: var(--blue); }
+    .node-index { color: var(--teal); font-size: 1.1rem; font-weight: 700; line-height: 1.4; }
+    .node-title { display: block; font-size: 1rem; font-weight: 600; }
+    .node-sub { display: block; margin-top: .2rem; color: var(--muted); font-size: .92rem; line-height: 1.6; }
+    .node-go { align-self: center; color: var(--soft); font-size: 1.5rem; line-height: 1; }
+    .tree-node[aria-pressed=true] .node-go { color: var(--blue); }
+    .tree-hint { display: flex; align-items: center; gap: .55rem; margin-top: .7rem; padding: .55rem .75rem; border-radius: 13px; background: rgba(91,124,250,.09); color: var(--blue); font-size: .92rem; font-weight: 600; line-height: 1.5; }
+    .hint-dot { display: inline-grid; place-items: center; width: 1.45rem; height: 1.45rem; border-radius: 50%; background: rgba(91,124,250,.14); font-size: .8rem; }
+
+    /* ---------- page 6 ---------- */
+    .proof-layout { display: grid; grid-template-columns: minmax(0,1.3fr) minmax(320px,.85fr); gap: clamp(1.2rem, 2.8vw, 2rem); align-items: start; }
+    .proofs { display: grid; gap: 1rem; }
+    .proof-card { padding: 1.2rem 1.3rem; border: 0; border-radius: 20px; background: var(--surface); box-shadow: var(--raised); }
+    .proof-head { display: flex; align-items: center; gap: .8rem; margin-bottom: .7rem; }
+    .proof-no { display: inline-grid; place-items: center; width: 2rem; height: 2rem; border: 0; border-radius: 11px; background: var(--surface); box-shadow: var(--inset-sm); color: var(--teal); font-size: .85rem; font-weight: 700; }
+    .proof-head h3 { font-size: 1.1rem; }
+    .proof-card p { margin-top: .55rem; color: var(--muted); font-size: 1.02rem; line-height: 1.9; }
+    .proof-steps { margin: .5rem 0 0; padding-inline-start: 1.4rem; color: var(--muted); font-size: 1.02rem; line-height: 1.9; }
+    .proof-steps li + li { margin-top: .35rem; }
+    .proof-result { padding-left: 1rem; border-left: 3px solid rgba(47,143,157,.55); color: var(--text) !important; }
+    .ai-panel { position: sticky; top: 6.5rem; display: flex; flex-direction: column; gap: .9rem; padding: 1.3rem; border: 0; border-radius: 26px; background: var(--surface); box-shadow: var(--raised); }
+    .ai-head h3 { margin-top: .3rem; font-size: 1.2rem; }
+    .ai-chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+    .chip { padding: .4rem .7rem; border: 0; border-radius: 999px; background: var(--surface); box-shadow: var(--raised-sm); color: var(--muted); font-size: .88rem; text-align: left; }
+    .chip:hover { color: var(--blue); }
+    .ai-form { display: grid; gap: .55rem; }
+    .ai-form label { font-size: 1rem; font-weight: 600; }
+    textarea { width: 100%; min-height: 7.5rem; resize: vertical; padding: .8rem .9rem; border: 0; border-radius: 16px; background: var(--surface); box-shadow: var(--inset); color: var(--text); font: inherit; font-size: 1rem; line-height: 1.7; }
+    textarea::placeholder { color: var(--soft); }
+    .ai-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .8rem; }
+    .ai-actions .small { flex: 1; min-width: 13rem; font-size: .92rem; }
+    .ai-reply { padding: .8rem 1rem; border-left: 3px solid rgba(47,143,157,.55); border-radius: 14px; background: var(--surface); box-shadow: var(--inset); font-size: 1rem; line-height: 1.8; }
+    .reply-grade { color: var(--teal); font-size: .85rem; font-weight: 700; letter-spacing: .06em; }
+    .reply-body { margin-top: .3rem; color: var(--text); }
+    .ai-foot { padding-top: .7rem; color: var(--soft); font-size: .85rem; line-height: 1.6; }
+
+    /* ---------- pager ---------- */
+    .pager { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; padding: 0 12px 14px; background: transparent; }
+    .pager-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4.4rem; padding: 0 1.2rem; border-radius: 26px; background: var(--surface); box-shadow: var(--raised); }
+    .pager-btn { display: inline-flex; align-items: center; gap: .5rem; min-height: 2.9rem; padding: .6rem 1.4rem; border: 0; border-radius: 17px; background: var(--surface); box-shadow: var(--raised-sm); color: var(--text); font-size: 1rem; font-weight: 600; }
+    .pager-btn:hover:not(:disabled) { color: var(--blue); }
+    .pager-btn:disabled { opacity: .35; cursor: not-allowed; }
+    .pager-label { flex: 1; min-width: 0; overflow: hidden; color: var(--soft); font-size: .95rem; letter-spacing: .08em; text-align: center; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* ---------- math & fallback ---------- */
+    .tex, mjx-container { color: var(--text); }
+    .math-block { display: block; overflow-x: auto; padding-block: .55rem; }
+    .plot-error { padding: 2rem .5rem; color: var(--muted); }
+
+    @media (max-width: 1100px) {
+      .brand-question-full { display: none; }
+      .brand-question-short { display: inline; }
+    }
+    @media (max-width: 1120px) {
+      .cover-grid { grid-template-columns: minmax(0,1fr); }
+      .cover-art { width: 100%; max-width: 680px; margin-inline: auto; }
+    }
+    @media (max-width: 980px) {
+      .cover-grid, .split, .proof-layout { grid-template-columns: minmax(0,1fr); }
+      .cover-art { width: 100%; max-width: 640px; margin-inline: auto; }
+      .ai-panel { position: static; order: -1; }
+      .examples { grid-template-columns: minmax(0,1fr); }
+      .bridge { grid-template-columns: 1fr; }
+      .bridge-arrow { justify-self: center; transform: rotate(90deg); }
+      .split, .proof-layout { align-items: start; }
+    }
+    @media (max-width: 760px) {
+      .shell { width: calc(100% - 32px); }
+      .topbar { top: 8px; padding: 0 8px; }
+      .topbar-inner { grid-template-columns: minmax(0,1fr) auto; min-height: 4rem; padding: 0 1rem; border-radius: 22px; }
+      .dots { display: none; }
+      .brand-question { font-size: .95rem; }
+      .brand-mark { width: 2.2rem; height: 2.2rem; border-radius: 13px; }
+      .page { min-height: auto; }
+      .cover-sub { font-size: 1.1rem; }
+      .definition { grid-template-columns: minmax(0,1fr); gap: .5rem; }
+      .theorem-list li { grid-template-columns: minmax(0,1fr); gap: .3rem; }
+      .branch-preview { grid-template-columns: minmax(0,1fr); }
+      .pager { padding: 0 8px 10px; }
+      .pager-inner { min-height: 4rem; padding: 0 .9rem; border-radius: 22px; }
+      .pager-label { display: none; }
+      .chart { height: 330px; }
+      .chart--small { height: 280px; }
+      .proof-card, .ai-panel { padding: 1rem; }
+      .page-head > p { font-size: 1rem; }
+      .cover-art { padding: .8rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+      .page.is-active { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#deck">跳到课程内容</a>
+
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="#page-1" aria-label="回到封面">
+        <span class="brand-mark" aria-hidden="true">∑</span>
+        <span class="brand-question brand-question-full">为什么绝对收敛级数无限次交换后依然收敛，而条件收敛级数却不一定？</span>
+        <span class="brand-question brand-question-short">绝对收敛保和，条件收敛呢？</span>
+      </a>
+      <nav class="dots" aria-label="页面导航">
+        <button class="dot" data-goto="0" type="button" aria-label="第 1 页：封面" aria-current="page"></button>
+        <button class="dot" data-goto="1" type="button" aria-label="第 2 页：收敛的定义与两个例子"></button>
+        <button class="dot" data-goto="2" type="button" aria-label="第 3 页：黎曼重排定理"></button>
+        <button class="dot" data-goto="3" type="button" aria-label="第 4 页：绝对收敛"></button>
+        <button class="dot" data-goto="4" type="button" aria-label="第 5 页：条件收敛"></button>
+        <button class="dot" data-goto="5" type="button" aria-label="第 6 页：证明与 AI 助教"></button>
+      </nav>
+      <div class="page-counter"><span id="page-now">01</span> / <span id="page-total">06</span></div>
+    </div>
+  </header>
+
+  <main id="deck" class="shell">
+    <!-- ================= PAGE 1 ================= -->
+    <section class="page page--cover is-active" data-page="1" data-title="封面" aria-labelledby="p1-title">
+      <div class="cover-grid">
+        <div class="cover-copy">
+          <div class="eyebrow">INFINITE SERIES / REARRANGEMENT / 01</div>
+          <h1 id="p1-title">黎曼重排定理</h1>
+          <p class="cover-sub">为什么绝对收敛级数无限次交换后依然收敛，<br>而<span style="white-space:nowrap">条件收敛级数</span>却不一定？</p>
+          <p class="cover-note">从部分和出发，看清「重排」到底改变了什么。</p>
+          <div class="cover-actions">
+            <button class="btn btn-primary" id="start-btn" type="button">开始 →</button>
+            <span class="cover-hint">按 → 或点「下一页」翻页</span>
+          </div>
+        </div>
+        <figure class="cover-art" aria-labelledby="cover-fig-title">
+          <svg viewBox="0 0 520 360" role="img">
+            <title id="cover-fig-title">两种重排的示意：绝对收敛的路径仍趋于原来的水平，条件收敛的路径可以趋于另一个水平。</title>
+            <g fill="none" stroke="#9aa8bd" stroke-width="1" stroke-linecap="square">
+              <path d="M60 310V50m-4 8 4-9 5 9M58 308h430m-8-5 9 5-9 5"/>
+            </g>
+            <g fill="none" stroke="#c99a2e" stroke-width="1.2" stroke-dasharray="5 5">
+              <path d="M70 150H480"/><path d="M70 95H480"/>
+            </g>
+            <path d="M70 300 95 150 120 210 145 165 170 190 195 172 220 183 245 175 270 180 295 176 320 179 345 177 370 178 395 177 420 178 445 177 470 178" fill="none" stroke="#2f8f9d" stroke-width="2.4"/>
+            <path d="M70 300 95 150 120 230 145 175 170 200 195 185 220 192 245 187 270 190 295 188 320 189 345 188 370 189 395 188 420 189 445 188 470 189" fill="none" stroke="#d96c8a" stroke-width="2.2" stroke-dasharray="6 5"/>
+            <g fill="#e8ecf3" stroke="#2f8f9d" stroke-width="1.8">
+              <circle cx="95" cy="150" r="3.5"/><circle cx="145" cy="165" r="3.5"/><circle cx="195" cy="172" r="3.5"/><circle cx="245" cy="175" r="3.5"/>
+            </g>
+            <g fill="#334155" style="font:16px Arial, sans-serif">
+              <text x="18" y="52">Sₙ</text>
+              <text x="492" y="330">n</text>
+              <text x="486" y="143" text-anchor="end" fill="#a8791f" style="font-size:12px">y = ln 2</text>
+              <text x="486" y="88" text-anchor="end" fill="#a8791f" style="font-size:12px">y = ln 2 + ½ln m</text>
+              <text x="78" y="278" fill="#2f7d84" style="font-size:12.5px">绝对收敛</text>
+              <text x="78" y="258" fill="#b34f6c" style="font-size:12.5px">条件收敛</text>
+            </g>
+          </svg>
+          <figcaption class="fig-cap"><span>FIG. 00</span><span>两种重排，两种命运</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ================= PAGE 2 ================= -->
+    <section class="page" data-page="2" data-title="收敛的定义与两个例子" aria-labelledby="p2-title" hidden>
+      <header class="page-head">
+        <div class="eyebrow">02 / DEFINITION &amp; TWO EXAMPLES</div>
+        <h2 id="p2-title">先看两个级数：一个绝对收敛，一个条件收敛</h2>
+        <p>判断级数收不收敛，只看它的部分和数列有没有有限极限。</p>
+      </header>
+
+      <div class="definition">
+        <div class="definition-label">定义</div>
+        <p>设级数 <span class="tex">\sum_{n=1}^{\infty}a_n</span> 的部分和为 <span class="tex">S_n=a_1+a_2+\cdots+a_n</span>。如果数列 <span class="tex">\{S_n\}</span> 有有限极限 <span class="tex">S</span>，就说级数收敛，<span class="tex">S</span> 是它的和；如果 <span class="tex">\{S_n\}</span> 没有有限极限，就说级数发散。</p>
+      </div>
+
+      <div class="examples">
+        <article class="example card">
+          <div class="example-head"><span class="tag tag-mint">绝对收敛</span><span class="tag tag-quiet">例 1</span></div>
+          <p class="formula tex math-block">1-\frac12+\frac14-\frac18+\cdots=\sum_{n=1}^{\infty}\left(-\frac12\right)^{n-1}</p>
+          <p>公比 <span class="tex">q=-\tfrac12</span>，<span class="tex">|q|&lt;1</span>，所以收敛，和为 <span class="tex">\frac{1}{1-(-\frac12)}=\frac23\approx0.667</span>。它的绝对值级数 <span class="tex">1+\frac12+\frac14+\cdots=2</span> 也收敛，因此它是<strong>绝对收敛</strong>。</p>
+          <div class="chart-panel">
+            <div class="plot-key"><span class="plot-tag">部分和 Sₙ</span><span class="plot-tag limit">极限 y = 2/3 ≈ 0.667</span></div>
+            <div class="chart chart--small" id="chart-absolute" aria-label="绝对收敛例子的部分和折线图"></div>
+            <p class="chart-caption">黄虚线是极限 y=2/3≈0.667。点旁标出 n=1,…,5 的部分和；n 再增大，点基本贴在虚线上。</p>
+          </div>
+        </article>
+
+        <article class="example card">
+          <div class="example-head"><span class="tag tag-pink">条件收敛</span><span class="tag tag-quiet">例 2</span></div>
+          <p class="formula tex math-block">1-\frac12+\frac13-\frac14+\cdots=\sum_{n=1}^{\infty}\frac{(-1)^{n-1}}{n}</p>
+          <p>这是<strong>交错调和级数</strong>。由交错级数判别法，它收敛，和为 <span class="tex">\ln2\approx0.693</span>。但绝对值级数 <span class="tex">1+\frac12+\frac13+\cdots</span> 是调和级数，发散，因此它只是<strong>条件收敛</strong>。</p>
+          <div class="chart-panel">
+            <div class="plot-key"><span class="plot-tag">部分和 Sₙ</span><span class="plot-tag limit">极限 y = ln 2 ≈ 0.693</span></div>
+            <div class="chart chart--small" id="chart-conditional" aria-label="条件收敛例子的部分和折线图"></div>
+            <p class="chart-caption">黄虚线是极限 y=ln2≈0.693。点旁标出 n=1,…,5 的部分和；收敛更慢，点在虚线两侧来回摆。</p>
+          </div>
+        </article>
+      </div>
+
+      <p class="takeaway">两张图都只画到 n=24。绝对收敛的图很快贴住极限；条件收敛的图还在摆，但它确实有一个固定的极限。</p>
+      <p class="source-note">例子与交错级数判别法参考：<a href="https://openstax.org/books/calculus-volume-2/pages/5-5-alternating-series" target="_blank" rel="noopener">OpenStax《Calculus Volume 2》§5.5 Alternating Series</a>。</p>
+    </section>
+
+    <!-- ================= PAGE 3 ================= -->
+    <section class="page" data-page="3" data-title="黎曼重排定理" aria-labelledby="p3-title" hidden>
+      <header class="page-head">
+        <div class="eyebrow">03 / THE THEOREM</div>
+        <h2 id="p3-title">黎曼重排定理</h2>
+        <p>先明确「重排」：用双射 <span class="tex">\sigma:\mathbb{N}\to\mathbb{N}</span> 给每一项重新编号，得到 <span class="tex">\sum a_{\sigma(n)}</span>。每一项带原来的符号，恰好出现一次。</p>
+      </header>
+
+      <div class="theorem-card">
+        <div class="theorem-label">THEOREM / 黎曼重排定理</div>
+        <ol class="theorem-list">
+          <li><span class="theorem-num">01</span><div><strong>若级数绝对收敛</strong>，则任意重排后仍收敛，且和不变。</div></li>
+          <li><span class="theorem-num">02</span><div><strong>若级数条件收敛</strong>，则可以适当重排，使它收敛到任意事先给定的数，也可以使它发散。</div></li>
+        </ol>
+        <p class="theorem-note">第一句的关键是「和不变」，不只是「还收敛」。第二句的关键是「可以」：条件收敛级数也有保持原和的重排，例如原排列本身。</p>
+      </div>
+
+      <div class="bridge">
+        <div class="bridge-item"><span class="bridge-kicker">有限次交换</span><p>只交换第 1 项和第 6 项。从第 6 项起，两种排列的前 n 项包含同一批数，部分和完全相等。有限次交换总能找到统一的截断点。</p></div>
+        <div class="bridge-arrow" aria-hidden="true">→</div>
+        <div class="bridge-item"><span class="bridge-kicker">无限次重排</span><p>每一项都可能被挪到任意后面，不一定存在一个对所有项都有效的截断点。这时，绝对收敛与条件收敛的差别就出现了。</p></div>
+      </div>
+
+      <div class="branch-preview">
+        <div class="branch"><span class="tag tag-mint">绝对收敛</span><p>任意重排 → 仍收敛到原来的和。</p></div>
+        <div class="branch"><span class="tag tag-pink">条件收敛</span><p>某些重排 → 收敛到别的有限值；另一些 → 发散。</p></div>
+      </div>
+    </section>
+
+    <!-- ================= PAGE 4 ================= -->
+    <section class="page" data-page="4" data-title="绝对收敛" aria-labelledby="p4-title" hidden>
+      <header class="page-head">
+        <div class="eyebrow">04 / ABSOLUTE CONVERGENCE</div>
+        <h2 id="p4-title">绝对收敛：随便怎么换，和都不动</h2>
+      </header>
+
+      <div class="split">
+        <div class="split-copy">
+          <blockquote class="quote">若级数绝对收敛，则任意重排后仍收敛，且<mark>和不变</mark>。</blockquote>
+          <p>绝对收敛多给了一个条件：<span class="tex">\sum|a_n|</span> 收敛。于是级数的「尾部」可以任意小。</p>
+          <p>先固定原来的前 <span class="tex">N</span> 项；任意重排最终都会把它们纳入。此后，重排的部分和与原和的差只剩尾部，尾部可以任意小，所以顺序怎么换，和都不变。</p>
+          <p>右图把 <span class="tex">1-\frac12+\frac14-\frac18+\cdots</span> 改成「<span class="tex">m</span> 正一负」。拖动滑块，整条粉色线会按新规则重画；但它靠拢的黄色虚线始终是原来的和 2/3（约 0.667）。</p>
+          <div class="control-card">
+            <label class="range-label" for="page4-m">每轮先取的正项数 <span class="tex">m</span><output class="written-number" id="page4-m-out" for="page4-m">1</output></label>
+            <div class="drag-hint">↔ 拖动滑块，整条粉色线会按新规则重画</div>
+            <input id="page4-m" type="range" min="1" max="10" step="1" value="1">
+            <p class="small" id="page4-m-note">m=1：一正一负，粉线与青线完全重合。</p>
+          </div>
+          <div class="howto">
+            <div class="howto-title">m 改的是什么？</div>
+            <p><strong>规则：</strong>正项按 1, 1/4, 1/16, … 取，负项按 −1/2, −1/8, −1/32, … 取；每轮先取 m 个正项，再取 1 个负项。</p>
+            <p><strong>为什么整条线会变：</strong>m 是整条重排的取项规则，不是把曲线上下平移。改 m 后从第 1 项起重新排队；横轴 n 是累计项数，同一个 n 处两边已加的项不同，所以粉色线整条改变。</p>
+          </div>
+        </div>
+
+        <figure class="chart-panel chart-panel--tall" aria-labelledby="p4-chart-caption">
+          <div class="plot-key"><span class="plot-tag">原排列 Sₙ</span><span class="plot-tag secondary">m 正一负 Tₙ</span><span class="plot-tag limit">极限 2/3 ≈ 0.667</span></div>
+          <div class="chart" id="chart-rearranged-absolute" aria-label="绝对收敛级数按 m 正一负重排后的部分和折线图"></div>
+          <figcaption class="chart-caption" id="p4-chart-caption"><strong>规则：</strong>每轮先取 m 个正项、再取 1 个负项；改 m 会从第 1 项重画整条线，极限仍是 2/3。<br><strong>结论：</strong>m 从 1 调到 10，粉色线的轮内起伏变大，但它仍收敛到同一条黄色虚线 2/3。绝对收敛保证「仍收敛到原来的和」，不是「还能收敛到某个值」。</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ================= PAGE 5 ================= -->
+    <section class="page" data-page="5" data-title="条件收敛" aria-labelledby="p5-title" hidden>
+      <header class="page-head">
+        <div class="eyebrow">05 / CONDITIONAL CONVERGENCE</div>
+        <h2 id="p5-title">条件收敛：换一种排法，结果可以不一样</h2>
+        <p>条件收敛级数收敛，但绝对值级数发散。正项与负项各自都有无限多总量，所以重排可以改变抵消的节奏。</p>
+      </header>
+
+      <div class="split split--wide-right">
+        <div class="split-copy">
+          <div class="tree-root card">
+            <div class="eyebrow">CONDITIONAL</div>
+            <h3>条件收敛级数重排后</h3>
+            <div class="tree-hint"><span class="hint-dot" aria-hidden="true">↘</span>点 ① ② ③ 任一分支，右图会跟着切换</div>
+          </div>
+          <div class="tree" role="group" aria-label="条件收敛重排的三种结果">
+            <button class="tree-node" type="button" data-branch="original" aria-pressed="false">
+              <span class="node-index">①</span>
+              <span><span class="node-title">收敛到原来的和 y</span><span class="node-sub">例如原排列本身：仍趋于 ln2。</span></span><span class="node-go" aria-hidden="true">›</span>
+            </button>
+            <button class="tree-node" type="button" data-branch="fixed" aria-pressed="true">
+              <span class="node-index">②</span>
+              <span><span class="node-title">收敛到别的值</span><span class="node-sub">每轮取 m 个正项、1 个负项：y = ln2 + ½ln m。</span></span><span class="node-go" aria-hidden="true">›</span>
+            </button>
+            <button class="tree-node" type="button" data-branch="diverge" aria-pressed="false">
+              <span class="node-index">③</span>
+              <span><span class="node-title">发散</span><span class="node-sub">把目标逐轮抬高：越过 1、2、3……无有限极限。</span></span><span class="node-go" aria-hidden="true">›</span>
+            </button>
+          </div>
+          <div class="control-card" id="page5-m-field">
+            <label class="range-label" for="page5-m">每轮取的正项数 <span class="tex">m</span><output class="written-number" id="page5-m-out" for="page5-m">3</output></label>
+            <div class="drag-hint">↔ 拖动滑块，整条粉色线会按新比例重画</div>
+            <input id="page5-m" type="range" min="1" max="10" step="1" value="3">
+            <p class="small" id="page5-m-note">m=3：新极限约 1.2425，高于原来的 ln2≈0.693。</p>
+          </div>
+          <div class="howto" id="page5-howto">
+            <div class="howto-title">m 改的是什么？</div>
+            <p><strong>规则：</strong>正项按 1, 1/3, 1/5, … 取，负项按 −1/2, −1/4, −1/6, … 取；每轮先取 m 个正项，再取 1 个负项。</p>
+            <p><strong>为什么极限会变：</strong>m 改变的是每轮正负项的比例，不是曲线平移。m 越大，轮末少扣的负项越多，极限变成 ln2+½ln m；整条粉色线从第 1 项起重画。</p>
+            <p><strong>看哪里：</strong>轮末高度和黄色虚线；切到 ③ 时没有黄色虚线，因为部分和没有有限极限。</p>
+          </div>
+        </div>
+
+        <figure class="chart-panel chart-panel--tall" aria-labelledby="page5-caption">
+          <div class="plot-key"><span class="plot-tag">原排列 Sₙ</span><span class="plot-tag secondary" id="page5-rearranged-key">重排 Tₙ</span><span class="plot-tag limit" id="page5-limit-key">极限 y ≈ 1.2425</span></div>
+          <div class="chart" id="chart-rearranged-conditional" aria-label="条件收敛级数重排后的部分和折线图"></div>
+          <figcaption class="chart-caption" id="page5-caption"><strong>规则：</strong>每轮取 m 个正项、再取 1 个负项；m 改变正负项比例，所以轮末高度（极限）也变。<br><strong>当前：</strong>固定 m=3 正一负，轮末部分和趋于 ln2+½ln3≈1.2425。黄色虚线是这条重排线的极限，不是原和。</figcaption>
+        </figure>
+      </div>
+
+      <p class="takeaway">条件收敛级数的重排结果不止一种：保持原和、收敛到任意指定的有限值、发散，都可能。黎曼重排定理说的「可以」不是「一定」；不同的取项规则决定你走到哪一类。</p>
+    </section>
+
+    <!-- ================= PAGE 6 ================= -->
+    <section class="page" data-page="6" data-title="证明与 AI 助教" aria-labelledby="p6-title" hidden>
+      <header class="page-head">
+        <div class="eyebrow">06 / WHY IT HAPPENS &amp; AI TUTOR</div>
+        <h2 id="p6-title">为什么绝对收敛保和，条件收敛却能改和？</h2>
+        <p>下面四块把前面的图翻译成证明。哪一步不清楚，就在右侧问 AI 助教；它只依据本页讲义给提示。</p>
+      </header>
+
+      <div class="proof-layout">
+        <div class="proofs">
+          <article class="proof-card">
+            <div class="proof-head"><span class="proof-no">A</span><h3>绝对收敛：尾部控制</h3></div>
+            <p>设 <span class="tex">\sum a_n</span> 绝对收敛，和为 <span class="tex">S</span>；<span class="tex">\sigma</span> 是任意重排，<span class="tex">T_m=\sum_{n=1}^{m}a_{\sigma(n)}</span>。任给 <span class="tex">\varepsilon&gt;0</span>：</p>
+            <ol class="proof-steps">
+              <li>取 <span class="tex">N</span>，使 <span class="tex">\sum_{n&gt;N}|a_n|&lt;\frac{\varepsilon}{2}</span>，且 <span class="tex">|S_N-S|&lt;\frac{\varepsilon}{2}</span>。</li>
+              <li>取 <span class="tex">M</span>，使 <span class="tex">\{1,\ldots,N\}\subseteq\{\sigma(1),\ldots,\sigma(M)\}</span>。</li>
+              <li>当 <span class="tex">m\ge M</span> 时，<span class="tex">T_m-S_N</span> 只剩原下标大于 <span class="tex">N</span> 的项，所以 <span class="tex">|T_m-S_N|\le\sum_{n&gt;N}|a_n|&lt;\frac{\varepsilon}{2}</span>。</li>
+            </ol>
+            <p class="proof-result">因此 <span class="tex">|T_m-S|\le|T_m-S_N|+|S_N-S|&lt;\varepsilon</span>，即 <span class="tex">T_m\to S</span>。重排没有改变和。</p>
+          </article>
+
+          <article class="proof-card">
+            <div class="proof-head"><span class="proof-no">B</span><h3>条件收敛：任意指定的 L 都能达到</h3></div>
+            <p>给定目标 <span class="tex">L</span>。重复：按原顺序取正项，直到部分和<strong>超过</strong> <span class="tex">L</span>；再取负项，直到部分和<strong>低于</strong> <span class="tex">L</span>。</p>
+            <p>每次越界的幅度不超过刚加入的那一项，而 <span class="tex">a_n\to0</span>。所以越界点越来越靠近 <span class="tex">L</span>，中间值也被夹在两侧，整个部分和序列趋于 <span class="tex">L</span>。正项、负项各自按原顺序取用，最终每一项都会出现一次。</p>
+          </article>
+
+          <article class="proof-card">
+            <div class="proof-head"><span class="proof-no">C</span><h3>固定 m 正一负：新极限是多少？</h3></div>
+            <p>对交错调和级数，每轮取 <span class="tex">m</span> 个正项、1 个负项。第 <span class="tex">k</span> 轮结束时，重排取了 <span class="tex">mk</span> 个正项和 <span class="tex">k</span> 个负项：</p>
+            <span class="tex math-block">T_{(m+1)k}=\sum_{j=1}^{mk}\frac{1}{2j-1}-\sum_{j=1}^{k}\frac{1}{2j}.</span>
+            <p>原排列的前 <span class="tex">2mk</span> 项包含同一批正项，但多扣了 <span class="tex">mk-k</span> 个负项。相减得</p>
+            <span class="tex math-block">T_{(m+1)k}-S_{2mk}=\frac12\sum_{j=k+1}^{mk}\frac1j\longrightarrow\frac12\ln m.</span>
+            <p class="proof-result">所以 <span class="tex">T_{(m+1)k}\to\ln2+\frac12\ln m</span>。轮内最多再加 <span class="tex">m</span> 个正项，每项趋于 0，故整个部分和序列也趋于这个值。<strong>固定 m 仍然收敛，只是换了极限。</strong></p>
+          </article>
+
+          <article class="proof-card">
+            <div class="proof-head"><span class="proof-no">D</span><h3>条件收敛：怎样真正发散？</h3></div>
+            <p>仍用交错调和级数。第 <span class="tex">k</span> 轮：先取正项直到部分和<strong>超过 <span class="tex">k</span></strong>，再取 1 个负项。</p>
+            <p>正项之和发散，所以每个目标 <span class="tex">k</span> 都能达到；负项每轮只扣一项，且 <span class="tex">1/(2k)\to0</span>。第 <span class="tex">k</span> 轮结束时，部分和 <span class="tex">&gt;k-\frac{1}{2k}&gt;k-1</span>；轮内只加正项，只会更高。轮末值趋于 <span class="tex">+\infty</span>，故整个部分和序列趋于 <span class="tex">+\infty</span>。</p>
+            <p class="proof-result">把「逐轮抬高目标」换成「反复跨过同一个 L」，就得到收敛到 L 的重排；换成「在两个固定门槛之间来回」，就得到振荡、没有极限的重排。条件收敛给了重排很大的自由度。</p>
+          </article>
+        </div>
+
+        <aside class="ai-panel" aria-labelledby="ai-title">
+          <div class="ai-head">
+            <div class="eyebrow">AI TUTOR / 公式答疑</div>
+            <h3 id="ai-title">卡在哪一步，就问哪一步</h3>
+            <p class="small">贴出你的解释，或直接问公式。AI 会判断你属于哪类理解，再给一条分步提示。</p>
+          </div>
+          <div class="ai-chips" aria-label="示例问题">
+            <button type="button" class="chip" data-prompt="为什么绝对收敛可以先固定前 N 项？">尾项控制怎么用？</button>
+            <button type="button" class="chip" data-prompt="为什么 m 正一负的极限是 ln2 + 1/2 ln m？">固定 m 的极限怎么算？</button>
+            <button type="button" class="chip" data-prompt="粉色线比青色线高，而且每轮先往上走，所以一定发散。">粉线抬高就是发散吗？</button>
+            <button type="button" class="chip" data-prompt="任意给定的 L 要怎么构造重排？">任意 L 怎么构造？</button>
+          </div>
+          <form class="ai-form" id="ai-form">
+            <label for="ai-answer">你的问题或解释</label>
+            <textarea id="ai-answer" maxlength="550" required placeholder="例如：我不明白为什么可以把前 N 项先固定下来……"></textarea>
+            <div class="ai-actions">
+              <button class="btn btn-primary" id="ai-send" type="submit">请 AI 判读</button>
+              <span class="small" id="ai-status" role="status" aria-live="polite">模型在浏览器本地运行，首次需联网加载约 24 MB。</span>
+            </div>
+          </form>
+          <div class="ai-reply" id="ai-reply" aria-live="polite" hidden></div>
+          <p class="ai-foot">模型只依据本页讲义做分类判读，不生成任意文本；超出范围会回答「无法回答」。公式与图表由本页普通代码计算。</p>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <nav class="pager" aria-label="翻页">
+    <div class="shell pager-inner">
+      <button class="pager-btn" id="prev-page" type="button">← 上一页</button>
+      <span class="pager-label" id="page-caption">01 · 封面</span>
+      <button class="pager-btn" id="next-page" type="button">下一页 →</button>
+    </div>
+  </nav>
+  <div class="sr-only" id="page-live" aria-live="polite"></div>
+
+  <script id="feedback-material" type="application/json">
+{
+  "system": "大学数学课堂中，学生学习黎曼重排定理时写下的解释或问题。材料只覆盖绝对收敛、条件收敛、重排、部分和与交错调和级数。",
+  "prototypes": {
+    "A": [
+      "绝对收敛时，先固定原级数的前 N 项，任意重排最终都会包含它们；剩下的项都在尾部，绝对值总和可以小于任意 ε，所以和不变。",
+      "因为绝对值级数收敛，尾部可以任意小；重排只改顺序，不改变尾部的绝对值总量，误差被尾部控制。",
+      "取 N 使尾项绝对值总和小于 ε/2，再取 M 让重排前 M 项包含原来的前 N 项，之后重排部分和与原和的差就小于 ε。"
+    ],
+    "B": [
+      "给定 L，先取正项直到部分和超过 L，再取负项直到低于 L，反复进行，部分和就收敛到 L。",
+      "每次越界的幅度不超过最后加的那一项，而单项趋于零，所以越界点越来越靠近 L。",
+      "正项和负项都取之不尽，所以交替跨过 L 的过程可以一直进行，每一项最终都会用到。"
+    ],
+    "C": [
+      "第 k 轮结束时有 mk 个正项和 k 个负项；和原排列前 2mk 项相比，少扣了 k+1 到 mk 的负项，补上就是 1/2 ln m。",
+      "第 k 轮结束的部分和等于原排列的 S_{2mk} 加上 1/2 乘从 k+1 到 mk 的调和和，所以极限是 ln2 + 1/2 ln m。",
+      "固定 m 时正负项比例是 m 比 1，抵消程度变了，极限变成 ln2 + 0.5 ln m，但仍然收敛。"
+    ],
+    "D": [
+      "粉色线比青色线高，而且每轮先往上走，所以一定发散。",
+      "条件收敛级数只要重排就一定会发散。",
+      "无限次交换位置一定会改变原来的和。",
+      "部分和一直在抬高，所以没有极限。",
+      "每次拿四个正数再减去一个，最后是不是一直往上、永远停不下来？"
+    ],
+    "E": [
+      "为什么绝对收敛证明里可以先固定前 N 项？",
+      "这一步 1/2 乘调和和为什么趋于 1/2 ln m？",
+      "轮内最多 m 个单项趋零，为什么就能说明整个序列收敛？",
+      "条件收敛为什么能收敛到任意给定的数？"
+    ],
+    "X": [
+      "怎么用微波炉做蛋糕？",
+      "帮我写一份旅行攻略，安排周末活动。",
+      "费马大定理应该怎样证明？"
+    ]
+  }
+}
+  </script>
+
+  <script id="feedback-worker" type="text/plain">
+    let model;
+    let references;
+
+    async function getModel() {
+      if (!model) {
+        const { env, pipeline } = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2');
+        env.allowLocalModels = false;
+        env.remoteHost = 'https://hf-mirror.com/';
+        env.backends.onnx.wasm.numThreads = 1;
+        model = await pipeline('feature-extraction', 'Xenova/bge-small-zh-v1.5', {
+          device: 'wasm', dtype: 'q8',
+          progress_callback: (progress) => {
+            if (progress.status === 'progress' && progress.file?.endsWith('.onnx')) {
+              postMessage({ type: 'status', text: `正在加载模型权重 ${Math.floor(progress.progress)}%` });
+            }
+          }
+        });
+      }
+      return model;
+    }
+
+    self.addEventListener('message', async (event) => {
+      try {
+        const encode = await getModel();
+        postMessage({ type: 'status', text: '模型正在阅读你的问题…' });
+        const input = event.data;
+        const text = (value) => input.materials.system + value;
+        if (!references) {
+          const examples = Object.entries(input.materials.prototypes).flatMap(([label, values]) =>
+            values.map((value) => ({ label, value: text(value) })));
+          const encoded = await encode(examples.map((example) => example.value), { pooling: 'cls', normalize: true });
+          references = encoded.tolist().map((vector, index) => ({ vector, label: examples[index].label }));
+        }
+        const encodedAnswer = await encode(text(input.input), { pooling: 'cls', normalize: true });
+        const [vector] = encodedAnswer.tolist();
+        const similar = references.map((reference) => ({
+          label: reference.label,
+          score: reference.vector.reduce((sum, coordinate, index) => sum + coordinate * vector[index], 0)
+        }));
+        similar.sort((left, right) => right.score - left.score);
+        const best = similar[0];
+        postMessage({ type: 'result', grade: best.label, score: best.score.toFixed(3) });
+      } catch (error) {
+        postMessage({ type: 'error', text: String(error) });
+      }
+    });
+  </script>
+
+  <script id="lesson-script">
+    'use strict';
+
+    const $ = (id) => document.getElementById(id);
+    const LN2 = Math.log(2);
+    const COLOR = { teal: '#2f8f9d', coral: '#d96c8a', amber: '#c99a2e', ink: '#334155', muted: '#52627a', soft: '#71809a', grid: '#d3dae4', surface: '#e8ecf3' };
+    const REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const PLOT_CONFIG = { responsive: true, scrollZoom: false, displayModeBar: false, displaylogo: false };
+
+    /* ---------- data ---------- */
+    function cumulative(values) {
+      let sum = 0;
+      return values.map((value) => (sum += value));
+    }
+    function harmonicTerm(k) { return (k % 2 === 1 ? 1 : -1) / k; }
+    function geometricTerm(k) { return Math.pow(-0.5, k - 1); }
+    function harmonicPositive(j) { return 1 / (2 * j - 1); }
+    function harmonicNegative(j) { return -1 / (2 * j); }
+    function geometricPositive(j) { return Math.pow(0.25, j - 1); }
+    function geometricNegative(j) { return -2 * Math.pow(0.25, j); }
+
+    function buildFixed(m, length, positiveTerm, negativeTerm) {
+      let positives = 0;
+      let negatives = 0;
+      let inBatch = 0;
+      const terms = [];
+      const roundEnds = [];
+      for (let i = 0; i < length; i += 1) {
+        if (inBatch < m) {
+          positives += 1;
+          terms.push(positiveTerm(positives));
+          inBatch += 1;
+        } else {
+          negatives += 1;
+          terms.push(negativeTerm(negatives));
+          roundEnds.push(i);
+          inBatch = 0;
+        }
+      }
+      return { terms, partials: cumulative(terms), roundEnds };
+    }
+
+    function buildRisingHarmonic(length) {
+      let positives = 0;
+      let negatives = 0;
+      let partial = 0;
+      let target = 1;
+      const terms = [];
+      const partials = [];
+      const roundEnds = [];
+      for (let i = 0; i < length; i += 1) {
+        if (partial <= target) {
+          positives += 1;
+          const term = harmonicPositive(positives);
+          partial += term;
+          terms.push(term);
+        } else {
+          negatives += 1;
+          const term = harmonicNegative(negatives);
+          partial += term;
+          terms.push(term);
+          roundEnds.push(i);
+          target += 1;
+        }
+        partials.push(partial);
+      }
+      return { terms, partials, roundEnds };
+    }
+
+    /* ---------- page 2 ---------- */
+    const X2 = Array.from({ length: 24 }, (_, i) => i + 1);
+    const GEO2 = cumulative(X2.map(geometricTerm));
+    const HAR2 = cumulative(X2.map(harmonicTerm));
+
+    function pointLabels(values) {
+      return {
+        x: [1, 2, 3, 4, 5],
+        y: values.slice(0, 5),
+        type: 'scatter',
+        mode: 'text',
+        text: values.slice(0, 5).map((value) => value.toFixed(3)),
+        textposition: ['top center', 'bottom center', 'top center', 'bottom center', 'top center'],
+        textfont: { size: 12, color: '#8a6a1f' },
+        hoverinfo: 'skip',
+        showlegend: false
+      };
+    }
+
+    function page2Layout(limit, label) {
+      return {
+        margin: { l: 46, r: 16, t: 18, b: 38 },
+        paper_bgcolor: 'rgba(0,0,0,0)',
+        plot_bgcolor: 'rgba(0,0,0,0)',
+        font: { family: 'Segoe UI, "Microsoft YaHei", sans-serif', size: 12.5, color: '#52627a' },
+        xaxis: {
+          range: [0, 25.5], title: { text: 'n（累计项数）', standoff: 4 },
+          showgrid: true, gridcolor: '#d3dae4', griddash: 'dot',
+          zeroline: false, showline: true, linecolor: '#71809a', linewidth: 1, tickcolor: '#71809a', dtick: 4
+        },
+        yaxis: {
+          range: [0, 1.16],
+          showgrid: true, gridcolor: '#d3dae4', griddash: 'dot',
+          zeroline: false, showline: true, linecolor: '#71809a', linewidth: 1, tickcolor: '#71809a', dtick: 0.2
+        },
+        shapes: [{ type: 'line', xref: 'paper', x0: 0, x1: 1, yref: 'y', y0: limit, y1: limit, line: { color: COLOR.amber, width: 2.2, dash: 'dash' } }],
+        annotations: [
+          { xref: 'paper', yref: 'paper', x: -0.045, y: 1.01, text: 'Sₙ', showarrow: false, xanchor: 'right', yanchor: 'bottom', font: { color: '#52627a', size: 12.5 } },
+          { xref: 'paper', x: 0.985, y: limit + 0.07, yref: 'y', text: label, showarrow: false, xanchor: 'right', font: { color: '#a8791f', size: 12 } }
+        ],
+        showlegend: false, hovermode: 'closest', dragmode: false
+      };
+    }
+
+    function lineMarkers(x, y) {
+      return {
+        x, y, type: 'scatter', mode: 'lines+markers',
+        line: { color: COLOR.teal, width: 3.4 },
+        marker: { size: 4.5, color: COLOR.teal },
+        hovertemplate: 'n=%{x}<br>Sₙ=%{y:.4f}<extra></extra>'
+      };
+    }
+
+    function plotUnavailable(id) {
+      const element = $(id);
+      if (element && !element.querySelector('.plot-error')) {
+        const message = document.createElement('p');
+        message.className = 'plot-error';
+        message.textContent = '图表组件加载失败；上方的公式和文字说明仍可阅读。';
+        element.replaceChildren(message);
+      }
+    }
+
+    function initPage2() {
+      if (!window.Plotly) { plotUnavailable('chart-absolute'); plotUnavailable('chart-conditional'); return; }
+      window.Plotly.newPlot('chart-absolute', [lineMarkers(X2, GEO2), pointLabels(GEO2)], page2Layout(2 / 3, 'y = 2/3 ≈ 0.667'), PLOT_CONFIG);
+      window.Plotly.newPlot('chart-conditional', [lineMarkers(X2, HAR2), pointLabels(HAR2)], page2Layout(LN2, 'y = ln 2 ≈ 0.693'), PLOT_CONFIG);
+    }
+
+    /* ---------- page 4 ---------- */
+    const N4 = 120;
+    const X4 = Array.from({ length: N4 }, (_, i) => i + 1);
+    const GEO4_ORIGINAL = cumulative(X4.map(geometricTerm));
+    let page4Plot = null;
+
+    function page4Data(m) { return buildFixed(m, N4, geometricPositive, geometricNegative); }
+
+    function updatePage4() {
+      if (!page4Plot) return;
+      const m = Number($('page4-m').value);
+      $('page4-m').style.setProperty('--fill', `${((m - 1) / 9) * 100}%`);
+      const built = page4Data(m);
+      const roundX = built.roundEnds.map((index) => index + 1);
+      const roundY = built.roundEnds.map((index) => built.partials[index]);
+      window.Plotly.update(page4Plot, {
+        x: [X4, X4, roundX],
+        y: [GEO4_ORIGINAL, built.partials, roundY],
+        visible: [true, true, m > 1]
+      }, {});
+      $('page4-m-out').value = m;
+      $('page4-m-note').textContent = m === 1
+        ? 'm=1：一正一负，粉线与青线完全重合。'
+        : `m=${m}：每轮先取 ${m} 个正项，再取 1 个负项。轮内先抬高，再被负项拉回，但极限仍是 2/3。`;
+    }
+
+    function initPage4() {
+      if (!window.Plotly) { plotUnavailable('chart-rearranged-absolute'); return; }
+      page4Plot = $('chart-rearranged-absolute');
+      const built = page4Data(1);
+      const layout = {
+        margin: { l: 50, r: 18, t: 16, b: 42 },
+        paper_bgcolor: 'rgba(0,0,0,0)',
+        plot_bgcolor: 'rgba(0,0,0,0)',
+        font: { family: 'Segoe UI, "Microsoft YaHei", sans-serif', size: 12.5, color: '#52627a' },
+        xaxis: {
+          range: [0, N4 + 1], title: { text: 'n（累计项数）', standoff: 4 },
+          showgrid: true, gridcolor: '#d3dae4', griddash: 'dot',
+          zeroline: false, showline: true, linecolor: '#71809a', linewidth: 1, tickcolor: '#71809a', dtick: 20
+        },
+        yaxis: {
+          range: [0, 1.45],
+          showgrid: true, gridcolor: '#d3dae4', griddash: 'dot',
+          zeroline: false, showline: true, linecolor: '#71809a', linewidth: 1, tickcolor: '#71809a', dtick: 0.2
+        },
+        shapes: [{ type: 'line', xref: 'paper', x0: 0, x1: 1, yref: 'y', y0: 2 / 3, y1: 2 / 3, line: { color: COLOR.amber, width: 2.2, dash: 'dash' } }],
+        annotations: [
+          { xref: 'paper', yref: 'paper', x: -0.045, y: 1.01, text: 'Sₙ', showarrow: false, xanchor: 'right', yanchor: 'bottom', font: { color: '#52627a', size: 12.5 } },
+          { xref: 'paper', x: 0.985, y: 2 / 3 + 0.055, yref: 'y', text: 'y = 2/3 ≈ 0.667', showarrow: false, xanchor: 'right', font: { color: '#a8791f', size: 12 } }
+        ],
+        showlegend: false, hovermode: 'closest', dragmode: false
+      };
+      window.Plotly.newPlot(page4Plot, [
+        { x: X4, y: GEO4_ORIGINAL, type: 'scatter', mode: 'lines', line: { color: COLOR.teal, width: 3.4 }, hovertemplate: '原排列：第 %{x} 项<br>Sₙ=%{y:.4f}<extra></extra>' },
+        { x: X4, y: built.partials, type: 'scatter', mode: 'lines', line: { color: COLOR.coral, width: 3, dash: 'dash' }, hovertemplate: '重排：第 %{x} 项<br>Tₙ=%{y:.4f}<extra></extra>' },
+        { x: [], y: [], type: 'scatter', mode: 'markers', marker: { size: 4.5, color: COLOR.coral, symbol: 'circle-open', line: { width: 1.4 } }, hoverinfo: 'skip', showlegend: false, visible: false }
+      ], layout, PLOT_CONFIG).then(updatePage4);
+    }
+
+    /* ---------- page 5 ---------- */
+    const N5_CONV = 240;
+    const N5_DIV = 900;
+    const X5_ALL = Array.from({ length: N5_DIV }, (_, i) => i + 1);
+    const HAR5_ORIGINAL = cumulative(X5_ALL.map(harmonicTerm));
+    let page5Plot = null;
+    let page5Branch = 'fixed';
+
+    function page5FixedData(m) { return buildFixed(m, N5_CONV, harmonicPositive, harmonicNegative); }
+    function page5DivData() { return buildRisingHarmonic(N5_DIV); }
+
+    function updatePage5() {
+      if (!page5Plot) return;
+      const m = Number($('page5-m').value);
+      $('page5-m').style.setProperty('--fill', `${((m - 1) / 9) * 100}%`);
+      let y2;
+      let roundX;
+      let roundY;
+      let visible2;
+      let visible3;
+      let limit;
+      let yRange;
+      let xRange;
+      let caption;
+      let limitText;
+      let note;
+      let mFieldHidden;
+
+      if (page5Branch === 'original') {
+        y2 = HAR5_ORIGINAL.slice(0, N5_CONV);
+        roundX = [];
+        roundY = [];
+        visible2 = false;
+        visible3 = false;
+        limit = LN2;
+        yRange = [0, 2.3];
+        xRange = [0, N5_CONV + 1];
+        caption = '原排列：部分和在 ln2≈0.693 上下摆动，振幅趋于 0。它本身也是一种重排，保留了原来的和。';
+        limitText = '极限 y = ln 2 ≈ 0.693';
+        note = '原排列也是一次重排：每轮一正一负，保持原和。';
+        mFieldHidden = true;
+      } else if (page5Branch === 'fixed') {
+        const built = page5FixedData(m);
+        y2 = built.partials;
+        roundX = built.roundEnds.map((index) => index + 1);
+        roundY = built.roundEnds.map((index) => y2[index]);
+        visible2 = true;
+        visible3 = m > 1;
+        limit = LN2 + 0.5 * Math.log(m);
+        yRange = [0, 2.3];
+        xRange = [0, N5_CONV + 1];
+        caption = `规则：每轮取 m 个正项、再取 1 个负项；m 改变正负项比例，所以轮末高度（极限）也变。固定 m=${m} 正一负：轮末部分和趋于 ln2+½ln${m}≈${limit.toFixed(4)}。黄色虚线是这条重排线的极限，不是原和。`;
+        limitText = `极限 y ≈ ${limit.toFixed(4)}`;
+        note = m === 1
+          ? 'm=1：一正一负，回到原排列，极限仍是 ln2≈0.693。'
+          : `m=${m}：新极限 ln2+½ln${m}≈${limit.toFixed(4)}，高于原来的 ln2≈0.693。`;
+        mFieldHidden = false;
+      } else {
+        const built = page5DivData();
+        y2 = built.partials;
+        roundX = built.roundEnds.map((index) => index + 1);
+        roundY = built.roundEnds.map((index) => y2[index]);
+        visible2 = true;
+        visible3 = true;
+        limit = null;
+        const maxY = y2.reduce((best, value) => Math.max(best, value), 0);
+        yRange = [0, Math.max(3.4, maxY + 0.25)];
+        xRange = [0, N5_DIV + 1];
+        caption = '目标逐轮抬高：先取正项直到部分和超过 1，再取一个负项；接着超过 2，再取一个负项……部分和无穷多次刷新更高的整数，没有有限极限。';
+        limitText = '无有限极限';
+        note = '发散构造：每轮的目标比上一轮高 1，部分和趋向 +∞。';
+        mFieldHidden = true;
+      }
+
+      $('page5-m-field').hidden = mFieldHidden;
+      $('page5-howto').hidden = mFieldHidden;
+      $('page5-m-out').value = m;
+      $('page5-m-note').textContent = note;
+      $('page5-limit-key').textContent = limitText;
+      $('page5-limit-key').classList.toggle('is-empty', limit === null);
+      $('page5-rearranged-key').hidden = page5Branch === 'original';
+      $('page5-caption').textContent = caption;
+
+      const x2 = page5Branch === 'original' ? X5_ALL.slice(0, N5_CONV) : Array.from({ length: y2.length }, (_, i) => i + 1);
+      window.Plotly.update(page5Plot, {
+        x: [X5_ALL, x2, roundX],
+        y: [HAR5_ORIGINAL, y2, roundY],
+        visible: [true, visible2, visible3]
+      }, {});
+
+      const shapes = limit === null ? [] : [{ type: 'line', xref: 'paper', x0: 0, x1: 1, yref: 'y', y0: limit, y1: limit, line: { color: COLOR.amber, width: 2.2, dash: 'dash' } }];
+      const sLabel = { xref: 'paper', yref: 'paper', x: -0.045, y: 1.01, text: 'Sₙ', showarrow: false, xanchor: 'right', yanchor: 'bottom', font: { color: '#52627a', size: 12.5 } };
+      const annotations = limit === null
+        ? [sLabel, { xref: 'paper', x: 0.985, y: 0.12, yref: 'paper', text: '无有限极限', showarrow: false, xanchor: 'right', font: { color: '#b34f6c', size: 14 } }]
+        : [sLabel, { xref: 'paper', x: 0.985, y: limit + (yRange[1] - yRange[0]) * 0.045, yref: 'y', text: limitText, showarrow: false, xanchor: 'right', font: { color: '#a8791f', size: 12 } }];
+      window.Plotly.relayout(page5Plot, { 'xaxis.range': xRange, 'yaxis.range': yRange, 'xaxis.dtick': page5Branch === 'diverge' ? 80 : 40, shapes, annotations });
+    }
+
+    function initPage5() {
+      if (!window.Plotly) { plotUnavailable('chart-rearranged-conditional'); return; }
+      page5Plot = $('chart-rearranged-conditional');
+      const m = Number($('page5-m').value);
+      const built = page5FixedData(m);
+      const layout = {
+        margin: { l: 52, r: 18, t: 16, b: 42 },
+        paper_bgcolor: 'rgba(0,0,0,0)',
+        plot_bgcolor: 'rgba(0,0,0,0)',
+        font: { family: 'Segoe UI, "Microsoft YaHei", sans-serif', size: 12.5, color: '#52627a' },
+        xaxis: {
+          range: [0, N5_CONV + 1], title: { text: 'n（累计项数）', standoff: 4 },
+          showgrid: true, gridcolor: '#d3dae4', griddash: 'dot',
+          zeroline: false, showline: true, linecolor: '#71809a', linewidth: 1, tickcolor: '#71809a', dtick: 40
+        },
+        yaxis: {
+          range: [0, 2.3],
+          showgrid: true, gridcolor: '#d3dae4', griddash: 'dot',
+          zeroline: false, showline: true, linecolor: '#71809a', linewidth: 1, tickcolor: '#71809a', dtick: 0.4
+        },
+        shapes: [{ type: 'line', xref: 'paper', x0: 0, x1: 1, yref: 'y', y0: LN2 + 0.5 * Math.log(m), y1: LN2 + 0.5 * Math.log(m), line: { color: COLOR.amber, width: 2.2, dash: 'dash' } }],
+        annotations: [{ xref: 'paper', yref: 'paper', x: -0.045, y: 1.01, text: 'Sₙ', showarrow: false, xanchor: 'right', yanchor: 'bottom', font: { color: '#52627a', size: 12.5 } }],
+        showlegend: false, hovermode: 'closest', dragmode: false
+      };
+      window.Plotly.newPlot(page5Plot, [
+        { x: X5_ALL, y: HAR5_ORIGINAL, type: 'scatter', mode: 'lines', line: { color: COLOR.teal, width: 3.4 }, hovertemplate: '原排列：第 %{x} 项<br>Sₙ=%{y:.4f}<extra></extra>' },
+        { x: Array.from({ length: N5_CONV }, (_, i) => i + 1), y: built.partials, type: 'scatter', mode: 'lines', line: { color: COLOR.coral, width: 3, dash: 'dash' }, hovertemplate: '重排：第 %{x} 项<br>Tₙ=%{y:.4f}<extra></extra>' },
+        { x: [], y: [], type: 'scatter', mode: 'markers', marker: { size: 4.5, color: COLOR.coral, symbol: 'circle-open', line: { width: 1.4 } }, hoverinfo: 'skip', showlegend: false }
+      ], layout, PLOT_CONFIG).then(updatePage5);
+    }
+
+    /* ---------- deck ---------- */
+    const pages = [...document.querySelectorAll('.page')];
+    const chartInit = new Set();
+    const CHART_IDS = { 2: ['chart-absolute', 'chart-conditional'], 4: ['chart-rearranged-absolute'], 5: ['chart-rearranged-conditional'] };
+    let currentPage = 0;
+
+    function initCharts(pageNumber) {
+      if (pageNumber === 2 && !chartInit.has(2)) { initPage2(); chartInit.add(2); }
+      if (pageNumber === 4 && !chartInit.has(4)) { initPage4(); chartInit.add(4); }
+      if (pageNumber === 5 && !chartInit.has(5)) { initPage5(); chartInit.add(5); }
+    }
+
+    function resizeCharts(pageNumber) {
+      const ids = CHART_IDS[pageNumber] || [];
+      for (const id of ids) {
+        const element = $(id);
+        if (element && element.data && window.Plotly) window.Plotly.Plots.resize(element);
+      }
+    }
+
+    function updatePager() {
+      const total = pages.length;
+      $('page-now').textContent = String(currentPage + 1).padStart(2, '0');
+      $('page-total').textContent = String(total).padStart(2, '0');
+      $('page-caption').textContent = `${String(currentPage + 1).padStart(2, '0')} · ${pages[currentPage].dataset.title || ''}`;
+      $('prev-page').disabled = currentPage === 0;
+      $('next-page').disabled = currentPage === total - 1;
+      document.querySelectorAll('.dot').forEach((dot, index) => {
+        dot.setAttribute('aria-current', index === currentPage ? 'page' : 'false');
+      });
+    }
+
+    function showPage(index, options = {}) {
+      const target = Math.max(0, Math.min(pages.length - 1, index));
+      if (target === currentPage) { updatePager(); return; }
+      pages[currentPage].hidden = true;
+      pages[currentPage].classList.remove('is-active');
+      const next = pages[target];
+      next.hidden = false;
+      next.classList.add('is-active');
+      currentPage = target;
+      updatePager();
+      initCharts(target + 1);
+      requestAnimationFrame(() => {
+        resizeCharts(target + 1);
+        const heading = next.querySelector('h1, h2');
+        if (heading) {
+          heading.setAttribute('tabindex', '-1');
+          heading.focus({ preventScroll: true });
+        }
+      });
+      window.scrollTo({ top: 0, behavior: REDUCED.matches ? 'auto' : 'smooth' });
+      if (options.hash !== false) history.replaceState(null, '', `#page-${target + 1}`);
+      $('page-live').textContent = `第 ${target + 1} 页，共 ${pages.length} 页：${pages[target].dataset.title || ''}`;
+    }
+
+    let mathRetries = 0;
+    function typesetMath() {
+      const math = window.MathJax;
+      if (!math || !math.startup || !math.startup.promise) {
+        if (mathRetries < 80) {
+          mathRetries += 1;
+          window.setTimeout(typesetMath, 60);
+        }
+        return;
+      }
+      math.startup.promise.then(() => {
+        const formulas = [...document.querySelectorAll('.tex')];
+        for (const element of formulas) {
+          const display = element.classList.contains('math-block');
+          const delimiters = display ? ['\\[', '\\]'] : ['\\(', '\\)'];
+          element.textContent = delimiters[0] + element.textContent + delimiters[1];
+        }
+        return math.typesetPromise(formulas);
+      }).catch(console.error);
+    }
+
+    function initDeck() {
+      const hashMatch = location.hash.match(/^#page-(\d+)$/);
+      const start = hashMatch ? Math.min(pages.length, Math.max(1, Number(hashMatch[1]))) - 1 : 0;
+      pages.forEach((page, index) => {
+        page.hidden = index !== start;
+        page.classList.toggle('is-active', index === start);
+      });
+      currentPage = start;
+      updatePager();
+      initCharts(start + 1);
+      requestAnimationFrame(() => resizeCharts(start + 1));
+
+      $('prev-page').addEventListener('click', () => showPage(currentPage - 1));
+      $('next-page').addEventListener('click', () => showPage(currentPage + 1));
+      $('start-btn').addEventListener('click', () => showPage(1));
+      document.querySelectorAll('.dot').forEach((dot) => {
+        dot.addEventListener('click', () => showPage(Number(dot.dataset.goto)));
+      });
+      document.querySelectorAll('[data-branch]').forEach((button) => {
+        button.addEventListener('click', () => {
+          page5Branch = button.dataset.branch;
+          document.querySelectorAll('[data-branch]').forEach((item) => {
+            item.setAttribute('aria-pressed', String(item === button));
+          });
+          updatePage5();
+        });
+      });
+
+      let page4Pending = false;
+      $('page4-m').addEventListener('input', () => {
+        if (page4Pending) return;
+        page4Pending = true;
+        requestAnimationFrame(() => { page4Pending = false; updatePage4(); });
+      });
+      let page5Pending = false;
+      $('page5-m').addEventListener('input', () => {
+        if (page5Pending) return;
+        page5Pending = true;
+        requestAnimationFrame(() => { page5Pending = false; updatePage5(); });
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
+        const target = event.target;
+        if (target instanceof HTMLElement && target.closest('input, textarea, select, button, a, [contenteditable="true"]')) return;
+        if (event.key === 'ArrowRight' || event.key === 'PageDown') {
+          event.preventDefault();
+          showPage(currentPage + 1);
+        } else if (event.key === 'ArrowLeft' || event.key === 'PageUp') {
+          event.preventDefault();
+          showPage(currentPage - 1);
+        } else if (event.key === 'Home') {
+          event.preventDefault();
+          showPage(0);
+        } else if (event.key === 'End') {
+          event.preventDefault();
+          showPage(pages.length - 1);
+        }
+      });
+
+      window.addEventListener('hashchange', () => {
+        const match = location.hash.match(/^#page-(\d+)$/);
+        if (match) showPage(Number(match[1]) - 1, { hash: false });
+      });
+
+      typesetMath();
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initDeck);
+    } else {
+      initDeck();
+    }
+  </script>
+
+  <script type="module">
+    const statusEl = document.getElementById('ai-status');
+    const answerEl = document.getElementById('ai-answer');
+    const sendEl = document.getElementById('ai-send');
+    const replyEl = document.getElementById('ai-reply');
+    const formEl = document.getElementById('ai-form');
+    const materials = JSON.parse(document.getElementById('feedback-material').textContent);
+    const rubric = {
+      A: ['判读 · 尾部控制', '你抓住了关键：绝对收敛让尾部可以任意小。先固定原级数的前 N 项，任意重排最终都会把它们纳入；之后误差只剩尾部，所以和不变。'],
+      B: ['判读 · 任意 L 的构造', '方向对。每次越过 L 后，多出来的部分不超过刚加的那一项；因为 a_n→0，越界点都趋于 L。正、负项按原顺序取用，每一项最终都会出现。'],
+      C: ['判读 · 固定 m 的极限', '核对轮末取项：mk 个正项、k 个负项。与 S_{2mk} 相比，少扣的是 j=k+1…mk 的负项，补上就是 ½∑1/j → ½ln m。所以新极限是 ln2+½ln m，仍然收敛。'],
+      D: ['判读 · 先检查结论', '部分和抬高不等于发散。要区分：它是否趋于一个有限值？还是无限上升，或来回越过两个门槛？看轮末高度和轮内振幅，再看有没有一条固定的水平线。'],
+      E: ['判读 · 分步提示', '把问题拆成两步：先写出这一轮结束时取了多少正项、多少负项；再和原排列的同一个截断点相减，把差写成可求极限的形式。'],
+      X: ['无法回答', '']
+    };
+    let worker;
+    let submittedAnswer = '';
+
+    function hasLectureEvidence(clause) {
+      const text = clause.replace(/\s+/g, '').toLowerCase();
+      // A named lecture topic can also be a preface to a separate request.
+      const applied = text.match(/^(?:请你?)?(?:用|拿|结合|利用|根据).+?(?:解释|说明|分析|回答)(?:一下)?(.+)$/);
+      if (applied) return hasLectureEvidence(applied[1]);
+      const comparison = text.match(/^(.+?)(?:和|与|跟)(.+?)(?:有什么(?:关系|联系|区别)|有何(?:关系|联系|区别)|(?:有|有没有)关系吗)$/);
+      if (comparison) return hasLectureEvidence(comparison[1]) && hasLectureEvidence(comparison[2]);
+
+      if (/^(?:任意重排|无限重排|部分和)$/.test(text)) return true;
+      if (/黎曼重排|重排定理|绝对收敛|条件收敛|交错调和|级数的?(?:重排|换序)|尾项控制|尾部控制|有限(?:次|项)?(?:的)?(?:交换|置换)|交换有限(?:个)?项/.test(text)) return true;
+      if (/(?:固定|滑块)m\b/.test(text) && /极限|收敛|发散|重排|曲线|部分和/.test(text)) return true;
+      if (/(?:\bm\b|\d+|[一二三四五六七八九十两几]+)个?正(?:项|数)?.{0,8}(?:一|1)个?负|(?:每轮|每次).{0,12}正(?:项|数).{0,12}减去(?:一|1)个|\bln2\b/.test(text)) return true;
+      if ((/粉(?:色)?线/.test(text) && /青(?:色)?线/.test(text))
+        || (/粉(?:色)?线|青(?:色)?线|轮末|轮内/.test(text) && /发散|收敛|极限|部分和/.test(text))) return true;
+      if (/(?:轮内|轮末|波动|振幅)/.test(text) && /收敛|发散|趋于|极限|零|部分和|有限/.test(text)) return true;
+      if (/\bl\b|两个门槛/.test(text) && /重排|部分和|正项|负项|越界|跨过|越过|超过|低于|趋于|收敛|振荡/.test(text)) return true;
+      if (/^任意(?:给定的)?l(?:要|该)?(?:怎么|如何)构造$/.test(text)) return true;
+
+      const rearrangesTerms = /(?:重排|换序|交换顺序|交换位置|调换顺序)/.test(text)
+        && /级数|部分和|原和|前[nm]项|无限(?:次|项)|收敛|发散/.test(text);
+      const usesTailBound = /尾项|尾部|余项|前[nm]项/.test(text)
+        && /绝对值|任意小|误差|控制|极限|证明/.test(text);
+      const comparesSums = /部分和|\b[st]_?[nm]\b|同一个n/.test(text)
+        && /取项|项数|原排列|重排|正项|负项|收敛|发散|原和/.test(text);
+      return rearrangesTerms || usesTailBound || comparesSums;
+    }
+
+    function isWithinLecture(input) {
+      const clauses = input.normalize('NFKC')
+        .replace(/(?:顺便|另外|另一个问题|另问|(?:请)?(?:帮我|告诉我|教我|给我))\s*[:：]?\s*|(?:解释|说明)(?=怎么|如何|怎样)|(?:[，,]\s*|以及|然后|再问|和)(?=怎么|如何|怎样)/g, '\n')
+        .split(/[。!?;\n]+/)
+        .map((clause) => clause.trim().replace(/^[，,、:：]+|[，,、:：]+$/g, '').trim())
+        .filter(Boolean);
+      const continuation = /^(?:请问|谢谢|请解释一下|请详细说明|请举个例子|一个例子|例子|给个提示|为什么|这一步为什么|这样对吗|对吗|能解释一下吗)$/;
+      return clauses.some(hasLectureEvidence)
+        && clauses.every((clause) => hasLectureEvidence(clause) || continuation.test(clause));
+    }
+
+    function checkClassroomEvidence(input, modelGrade) {
+      const text = input.normalize('NFKC').replace(/\s+/g, '');
+      if (modelGrade === 'X') return 'X';
+
+      const isQuestion = /[?？]|为什么|怎么|如何|能否|可不可以|求提示|提示一下|解释一下/.test(text);
+      const hasConclusion = /所以|因此|故|于是|这说明|可得|等于|趋于|收敛到|极限是|不变/.test(text);
+      const misconception = /(?<![不未非])(?:一定|肯定|必然|必定).{0,8}(?:发散|改变|变)|只要.{0,10}重排.{0,10}(?:一定|必然|肯定).{0,6}(?:发散|改变)|无限.{0,8}(?:一定|必然|肯定).{0,8}(?:改变|变)|(?:一直|不断|永远).{0,10}(?:往上|上升|抬高|增加|停不下来)|(?:一直|不断).{0,6}(?:抬高|上升|增加).{0,8}(?:所以|因此).{0,6}(?:发散|没有极限|无极限)/.test(text);
+      if (misconception) return 'D';
+      if (isQuestion && !hasConclusion) return 'E';
+
+      if (/(尾项|尾部|余项|绝对值.{0,6}(?:总和|和)|前N项|任意小|ε|epsilon)/i.test(text)
+        && /(不变|原和|原来的和|误差|收敛到)/.test(text)) return 'A';
+
+      if (/(?:1\/2|½|0\.5).{0,8}ln|ln\s*m|mk|少扣|轮末|每轮.{0,6}m.{0,6}正/i.test(text)) return 'C';
+
+      if (/(任意.{0,6}(?:给定|指定)|超过.{0,6}L|低于.{0,6}L|越界|两个门槛|目标)/i.test(text)) return 'B';
+
+      return modelGrade;
+    }
+
+    function onFailure(error) {
+      statusEl.textContent = '模型暂时未返回可用判读，请检查网络后重试；也可以先看左侧的证明卡片。';
+      sendEl.disabled = false;
+      console.error(error);
+    }
+
+    function showReply(grade) {
+      if (grade === 'X') {
+        replyEl.textContent = '无法回答';
+      } else {
+        replyEl.innerHTML = `<p class="reply-grade">${rubric[grade][0]}</p><p class="reply-body">${rubric[grade][1]}</p>`;
+      }
+      replyEl.dataset.grade = grade;
+      replyEl.hidden = false;
+    }
+
+    function onMessage(event) {
+      const message = event.data;
+      if (message.type === 'status') {
+        statusEl.textContent = message.text;
+        return;
+      }
+      if (message.type === 'result') {
+        const grade = checkClassroomEvidence(submittedAnswer, message.grade);
+        showReply(grade);
+        replyEl.dataset.modelGrade = message.grade;
+        replyEl.dataset.similarity = message.score;
+        statusEl.textContent = 'BGE 中文模型已生成判读 · 课堂规则已校核';
+        sendEl.disabled = false;
+        return;
+      }
+      if (message.type === 'error') {
+        worker?.terminate();
+        worker = undefined;
+        onFailure(message.text);
+      }
+    }
+
+    formEl.addEventListener('submit', (event) => {
+      event.preventDefault();
+      const input = answerEl.value.trim();
+      if (!input || sendEl.disabled) return;
+      delete replyEl.dataset.modelGrade;
+      delete replyEl.dataset.similarity;
+      if (!isWithinLecture(input)) {
+        showReply('X');
+        statusEl.textContent = '题目超出本课讲义范围或信息不足';
+        return;
+      }
+      submittedAnswer = input;
+      sendEl.disabled = true;
+      replyEl.hidden = true;
+      statusEl.textContent = worker ? '模型正在阅读你的问题…' : '正在准备模型，首次可能需要几分钟…';
+      try {
+        if (!worker) {
+          const blob = new Blob([document.getElementById('feedback-worker').textContent], { type: 'text/javascript' });
+          const url = URL.createObjectURL(blob);
+          worker = new Worker(url, { type: 'module' });
+          URL.revokeObjectURL(url);
+          worker.addEventListener('message', onMessage);
+          worker.addEventListener('error', (error) => {
+            worker?.terminate();
+            worker = undefined;
+            onFailure(error.message);
+          });
+        }
+        worker.postMessage({ materials, input });
+      } catch (error) {
+        onFailure(error);
+      }
+    });
+
+    document.querySelectorAll('.chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        answerEl.value = chip.dataset.prompt || '';
+        answerEl.focus();
+        answerEl.setSelectionRange(answerEl.value.length, answerEl.value.length);
+      });
+    });
+  </script>
+</body>
+</html>
